@@ -98,14 +98,14 @@ function MatchRow({ f, teamById }) {
   const h = teamById.get(f.team_h), a = teamById.get(f.team_a), st = fixtureState(f);
   return (
     <article className="match">
-      <div className="match-team"><img src={badgeUrl(h?.code)} alt="" width="26" height="26" loading="lazy" /><span>{h?.name}</span><Fdr value={f.team_h_difficulty} /></div>
+      <div className="match-team"><span className="match-team-main"><img src={badgeUrl(h?.code)} alt="" width="26" height="26" loading="lazy" /><span className="match-team-name">{h?.name}</span></span><Fdr value={f.team_h_difficulty} /></div>
       <div className="match-mid">
         {st === 'upcoming'
           ? <><b dir="ltr">{formatRiyadhTime(f.kickoff_time)}</b><small>الرياض</small></>
           : <><b dir="ltr">{f.team_h_score ?? 0} - {f.team_a_score ?? 0}</b>
             <small className={st === 'live' ? 'live' : ''}>{st === 'live' ? `مباشر ${f.minutes}'` : 'منتهية'}</small></>}
       </div>
-      <div className="match-team away"><Fdr value={f.team_a_difficulty} /><span>{a?.name}</span><img src={badgeUrl(a?.code)} alt="" width="26" height="26" loading="lazy" /></div>
+      <div className="match-team away"><span className="match-team-main"><span className="match-team-name">{a?.name}</span><img src={badgeUrl(a?.code)} alt="" width="26" height="26" loading="lazy" /></span><Fdr value={f.team_a_difficulty} /></div>
     </article>
   );
 }
@@ -194,7 +194,7 @@ function Home({ data, go }) {
           <div className="list-card flat">
             {captains.map((p, i) => (
               <div key={p.id} className={i === 0 ? 'captain-top' : ''}>
-                <PlayerRow p={p} sub={`ضد ${p.opponentShort} ${p.home ? '(داخل)' : '(خارج)'}`}
+                <PlayerRow p={p} sub={<span className="nowrap">ضد <bdi dir="ltr">{p.opponentShort}</bdi> {p.home ? '(داخل الأرض)' : '(خارج الأرض)'}</span>}
                   right={<span className="xp"><b dir="ltr">{p.xp}</b><small>{i === 0 ? 'الخيار الأول' : 'نقطة متوقعة'}</small></span>} />
                 <span className="xp-bar home-xp"><i style={{ width: `${Math.min(100, p.xp * 11)}%` }} /></span>
               </div>
@@ -210,7 +210,7 @@ function Home({ data, go }) {
           </div>
           <div className="list-card flat">
             {marketRows.map(p => (
-              <PlayerRow key={p.id} p={p} sub={`صافي ${signed(p.netTransfers)}`}
+              <PlayerRow key={p.id} p={p} sub={<>صافي <bdi dir="ltr">{signed(p.netTransfers)}</bdi></>}
                 right={<span className={market === 'in' ? 'up' : 'down'}><b dir="ltr">{fmtInt(market === 'in' ? p.transfers_in_event : p.transfers_out_event)}</b><small>{market === 'in' ? 'عملية شراء' : 'عملية بيع'}</small></span>} />
             ))}
           </div>
@@ -236,7 +236,7 @@ function Home({ data, go }) {
           <div className="list-card flat">
             {injuries.map(p => (
               <PlayerRow key={p.id} p={p} sub={p.news || statusLabel(p)}
-                right={<span className="warn-chip">{statusLabel(p)}<small dir="ltr">{num(p.selected_by_percent).toFixed(1)}%</small></span>} />
+                right={<span className="warn-chip"><span>{statusLabel(p)}</span><small dir="ltr">{num(p.selected_by_percent).toFixed(1)}%</small></span>} />
             ))}
             {!injuries.length && <Empty text="لا تنبيهات توفر حالياً." />}
           </div>
@@ -290,7 +290,7 @@ function Home({ data, go }) {
             {standings.map(r => (
               <tr key={r.id} className={r.position <= 4 ? 'zone-top' : r.position >= 18 ? 'zone-rel' : ''}>
                 <td dir="ltr">{r.position}</td>
-                <td className="team-col"><img src={badgeUrl(r.code)} alt="" width="22" height="22" loading="lazy" /><span>{r.name}</span></td>
+                <td className="team-col"><span className="team-cell"><img src={badgeUrl(r.code)} alt="" width="22" height="22" loading="lazy" /><span className="team-name-full">{r.name}</span><span className="team-name-short" dir="ltr">{r.short}</span></span></td>
                 <td dir="ltr">{r.played}</td>
                 <td className="col-hide" dir="ltr">{r.won}</td>
                 <td className="col-hide" dir="ltr">{r.drawn}</td>

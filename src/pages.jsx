@@ -128,10 +128,14 @@ export function Fixtures({ data }) {
     for (const f of matches) { const k = riyadhDayKey(f.kickoff_time); if (!g.has(k)) g.set(k, []); g.get(k).push(f); }
     return [...g.entries()];
   }, [matches]);
-  const scorers = f => (f.stats || []).filter(s => ['goals_scored', 'bonus'].includes(s.identifier))
-    .flatMap(s => [...(s.h || []), ...(s.a || [])].map(x => ({ ...x, kind: s.identifier })))
-    .map(x => `${playerById.get(x.element)?.web_name || ''}${x.kind === 'bonus' ? ` بونص ${x.value}` : x.value > 1 ? ` ×${x.value}` : ''}`)
-    .filter(Boolean).join('، ');
+  const statList = (f, id) => {
+    const s = (f.stats || []).find(x => x.identifier === id);
+    if (!s) return [];
+    return [...(s.h || []), ...(s.a || [])]
+      .map(x => ({ name: playerById.get(x.element)?.web_name || '', value: x.value }))
+      .filter(x => x.name)
+      .sort((a, b) => b.value - a.value);
+  };
   return (
     <section className="page">
       <SectionTitle title="المباريات" hint="كل الأوقات بتوقيت الرياض. المنتهية تعني انتهت فعلياً حتى لو لم يعتمد البونص بعد." />
@@ -148,14 +152,25 @@ export function Fixtures({ data }) {
               const h = teamById.get(f.team_h), a = teamById.get(f.team_a), st = fixtureState(f);
               return (
                 <article className="match" key={f.id}>
-                  <div className="match-team"><img src={badgeUrl(h?.code)} alt="" width="28" height="28" loading="lazy" /><span>{h?.name}</span><Fdr value={f.team_h_difficulty} /></div>
+                  <div className="match-team"><span className="match-team-main"><img src={badgeUrl(h?.code)} alt="" width="28" height="28" loading="lazy" /><span className="match-team-name">{h?.name}</span></span><Fdr value={f.team_h_difficulty} /></div>
                   <div className="match-mid">
                     {st === 'upcoming'
                       ? <><b dir="ltr">{formatRiyadhTime(f.kickoff_time)}</b><small>الرياض</small></>
                       : <><b dir="ltr">{f.team_h_score ?? 0} - {f.team_a_score ?? 0}</b><small className={st === 'live' ? 'live' : ''}>{st === 'live' ? `مباشر ${f.minutes}'` : 'منتهية'}</small></>}
                   </div>
-                  <div className="match-team away"><Fdr value={f.team_a_difficulty} /><span>{a?.name}</span><img src={badgeUrl(a?.code)} alt="" width="28" height="28" loading="lazy" /></div>
-                  {st !== 'upcoming' && scorers(f) && <p className="match-notes">{scorers(f)}</p>}
+                  <div className="match-team away"><span className="match-team-main"><span className="match-team-name">{a?.name}</span><img src={badgeUrl(a?.code)} alt="" width="28" height="28" loading="lazy" /></span><Fdr value={f.team_a_difficulty} /></div>
+                  {st !== 'upcoming' && (statList(f, 'goals_scored').length > 0 || statList(f, 'bonus').length > 0) && (
+                    <div className="match-notes">
+                      {statList(f, 'goals_scored').length > 0 && <>
+                        <span className="note-label">الأهداف</span>
+                        {statList(f, 'goals_scored').map((x, i) => <span className="note-chip" key={`g${i}`}>{x.name}{x.value > 1 ? <bdi dir="ltr"> ×{x.value}</bdi> : null}</span>)}
+                      </>}
+                      {statList(f, 'bonus').length > 0 && <>
+                        <span className="note-label">البونص</span>
+                        {statList(f, 'bonus').map((x, i) => <span className="note-chip bonus-chip" key={`b${i}`}>{x.name} <bdi dir="ltr">+{x.value}</bdi></span>)}
+                      </>}
+                    </div>
+                  )}
                 </article>
               );
             })}
@@ -177,7 +192,7 @@ export function Radar({ data }) {
       <h3>{title}</h3>
       <div className="list-card">
         {list.slice(0, 10).map(p => (
-          <PlayerRow key={p.id} p={p} sub={`صافي تبديلات ${signed(p.netTransfers)}`}
+          <PlayerRow key={p.id} p={p} sub={<>صافي تبديلات <bdi dir="ltr">{signed(p.netTransfers)}</bdi></>}
             right={<span className={tone}><b dir="ltr">{num(p.cost_change_event) ? `${p.cost_change_event > 0 ? '+' : ''}${(p.cost_change_event / 10).toFixed(1)}` : `${num(p.price_change_percent).toFixed(1)}%`}</b><small>{num(p.cost_change_event) ? 'تغير الجولة' : 'مؤشر القرب'}</small></span>} />
         ))}
         {!list.length && <Empty text="لا لاعب في هذه القائمة حالياً." />}
@@ -320,7 +335,7 @@ export function Sim({ data }) {
         </div>
         <div className="list-card">
           {market.map(p => (
-            <div className="sim-row" key={p.id}><PlayerRow p={p} sub={`ضد ${p.opponentShort}`} right={<b dir="ltr">{p.xp}</b>} /><button className="buy" onClick={() => buy(p)}>ضم</button></div>
+            <div className="sim-row" key={p.id}><PlayerRow p={p} sub={<span className="nowrap">ضد <bdi dir="ltr">{p.opponentShort}</bdi></span>} right={<b dir="ltr">{p.xp}</b>} /><button className="buy" onClick={() => buy(p)}>ضم</button></div>
           ))}
         </div>
       </>}

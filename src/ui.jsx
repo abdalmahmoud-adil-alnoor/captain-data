@@ -11,7 +11,8 @@ export function PlayerRow({ p, right, sub }) {
       <img className="shirt" src={shirtUrl(p)} alt="" width="34" height="44" loading="lazy" />
       <div className="player-main">
         <strong>{p.web_name}</strong>
-        <span>{p.teamInfo?.short_name || ''} · {POS[p.element_type]} · <bdi dir="ltr">{formatPrice(p.now_cost)}</bdi>{sub ? ` · ${sub}` : ''}</span>
+        <span className="player-meta">{p.teamInfo?.short_name || ''} · {POS[p.element_type]} · <bdi dir="ltr">{formatPrice(p.now_cost)}</bdi></span>
+        {sub ? <span className="player-sub">{sub}</span> : null}
       </div>
       <div className="player-right">{right}</div>
     </div>
@@ -31,7 +32,7 @@ export function Empty({ text }) { return <p className="empty">{text}</p>; }
 
 export function Fdr({ value }) {
   if (!value) return null;
-  return <span className={`fdr fdr-${value}`} title="صعوبة المباراة">صعوبة {value}</span>;
+  return <span className={`fdr fdr-${value}`} title="صعوبة المباراة" aria-label={`صعوبة المباراة ${value}`}>صعوبة <bdi dir="ltr">{value}</bdi></span>;
 }
 
 export function IdForm({ label, value, onChange, onSubmit, loading, help }) {
