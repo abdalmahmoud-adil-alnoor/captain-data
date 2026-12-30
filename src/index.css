@@ -1,0 +1,77 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* إعدادات الشاشة الكاملة */
+#root {
+  max-width: 100% !important;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+/* حركة الظهور للأعلى بنعومة */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in {
+  animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes toast-in {
+  0%   { opacity: 0; transform: translateY(-12px) scale(0.96); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.animate-toast-in { animation: toast-in 0.35s ease-out; }
+ 
+@keyframes tab-in {
+  0%   { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.animate-tab-in { animation: tab-in 0.4s ease-out; }
+ 
+/* دعم قصّ العنوان لسطرين في فقاعات الأخبار (متوفر افتراضياً في Tailwind 3.3+، أضِفه فقط إن لم يعمل) */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* حركة الطفو للعلامات المائية لتبدو حية */
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-15px); }
+  100% { transform: translateY(0px); }
+}
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+/* تأثير التوهج للأزرار */
+.glow-on-hover:hover {
+  box-shadow: 0 0 20px rgba(0, 255, 133, 0.5);
+}
+
+/* أيقونة التحميل الدائرية */
+.loader {
+  border: 3px solid #f3f3f3;
+  border-top: 3px solid transparent;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  animation: spin 1s linear infinite;
+  display: inline-block;
+}
+@keyframes spin { 
+  0% { transform: rotate(0deg); } 
+  100% { transform: rotate(360deg); } 
+}
+html { scroll-behavior: smooth; }
+body { font-size: 17px; line-height: 1.75; }
+.price-ltr { direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
+[dir="ltr"] { unicode-bidi: isolate; }
+img { max-width: 100%; }
+button, a { -webkit-tap-highlight-color: transparent; }
+@media (max-width: 640px) { body { font-size: 16px; } }
