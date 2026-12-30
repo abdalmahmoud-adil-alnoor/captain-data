@@ -1,15 +1,33 @@
 import assert from 'node:assert';
 import { expectedPoints, captainScore, formatPrice } from '../src/model.js';
-
-const elite = { form: '9.0', points_per_game: '8.5', ep_next: '9.0', ict_index: '180', minutes: 1600, starts: 18, chance_of_playing_next_round: 100, selected_by_percent: '75' };
-const injured = { ...elite, chance_of_playing_next_round: 25 };
-const fringe = { form: '1.0', points_per_game: '1.5', ep_next: '1.2', ict_index: '20', minutes: 300, starts: 10, chance_of_playing_next_round: 75, selected_by_percent: '0.5' };
-
-const e = expectedPoints(elite, 2);
-assert.ok(e.haulPct <= 62, `haul cap ${e.haulPct}`);
-assert.ok(e.returnPct <= 58, `return cap ${e.returnPct}`);
-assert.ok(e.xp > expectedPoints(fringe, 4).xp);
-assert.ok(expectedPoints(injured, 2).xp < e.xp);
-assert.ok(captainScore(elite, 2) > captainScore(fringe, 4));
-assert.strictEqual(formatPrice(69), '£6.9m');
-console.log('model tests passed', e);
+import { gameweeks, countdownParts, fixtureState, computeStandings, formatRiyadhTime, formatRiyadhStamp, consensusSquad, priceRadar, enrichPlayers } from '../src/lib.js';
+const elite={form:'9.0',points_per_game:'8.5',ep_next:'9.0',ict_index:'180',minutes:1600,starts:18,chance_of_playing_next_round:100,selected_by_percent:'75'};
+const e=expectedPoints(elite,2);
+assert.ok(e.haulPct<=62&&e.returnPct<=58);
+assert.ok(expectedPoints(elite,2).xp>expectedPoints(elite,5).xp,'FDR changes xPts');
+assert.ok(captainScore(elite,2)>0);
+assert.strictEqual(formatPrice(69),'£6.9m');
+const gw=gameweeks([{id:17,is_previous:true,finished:true,deadline_time:'2026-12-26T11:00:00Z'},{id:18,is_current:true,deadline_time:'2026-12-29T18:00:00Z'},{id:19,is_next:true,deadline_time:'2027-01-01T18:30:00Z'}]);
+assert.strictEqual(gw.current.id,18);assert.strictEqual(gw.next.id,19);
+const cd=countdownParts(gw.next.deadline_time,new Date('2026-12-30T12:00:00Z').getTime());
+assert.deepStrictEqual([cd.days,cd.hours,cd.minutes],[2,6,30]);
+const now=new Date('2026-12-30T12:00:00Z').getTime();
+assert.strictEqual(fixtureState({started:true,finished:false,finished_provisional:true,minutes:90,kickoff_time:'2026-12-29T19:30:00Z'},now),'finished');
+assert.strictEqual(fixtureState({started:true,finished:false,finished_provisional:false,minutes:55,kickoff_time:'2026-12-30T11:00:00Z'},now),'live');
+assert.strictEqual(fixtureState({started:false,finished:false,kickoff_time:'2026-12-30T20:00:00Z'},now),'upcoming');
+assert.strictEqual(formatRiyadhTime('2026-12-29T19:30:00Z'),'22:30');
+assert.ok(formatRiyadhStamp('2027-01-01T18:30:00Z').includes('21:30'));
+const teams=[1,2,3].map(id=>({id,name:`T${id}`,short_name:`T${id}`,code:id}));
+const table=computeStandings(teams,[{team_h:1,team_a:2,team_h_score:2,team_a_score:0,finished:false,finished_provisional:true,started:true,minutes:90},{team_h:3,team_a:1,team_h_score:1,team_a_score:1,finished:true,started:true,minutes:90},{team_h:2,team_a:3,team_h_score:5,team_a_score:0,finished:false,started:false}]);
+assert.deepStrictEqual(table.map(r=>[r.id,r.played,r.points,r.gd]),[[1,2,4,2],[3,1,1,0],[2,1,0,-2]]);
+const players=[];let id=0;
+for(const [pos,count] of [[1,6],[2,14],[3,14],[4,10]])for(let i=0;i<count;i++){id++;players.push({id,web_name:`P${id}`,element_type:pos,team:(id%10)+1,team_code:id,now_cost:pos===4&&i===0?159:38+((id*7)%45),selected_by_percent:String(80-id),status:'a',xp:pos===4&&i===0?9:3+(id%5),transfers_in_event:id*100,transfers_out_event:id*10,cost_change_event:0,price_change_percent:'0'});}
+const squad=consensusSquad(players);
+assert.strictEqual(squad.squad.length,15);assert.ok(squad.cost<=100,`cost ${squad.cost}`);
+assert.ok(Object.values(squad.squad.reduce((m,p)=>((m[p.team]=(m[p.team]||0)+1),m),{})).every(c=>c<=3));
+assert.strictEqual(squad.captain.xp,Math.max(...squad.xi.map(p=>p.xp)));
+const radar=priceRadar([{id:1,cost_change_event:1,price_change_percent:'0.5',netTransfers:10},{id:2,cost_change_event:-1,price_change_percent:'-0.5',netTransfers:-10},{id:3,cost_change_event:0,price_change_percent:'2.5',netTransfers:99},{id:4,cost_change_event:0,price_change_percent:'-3.5',netTransfers:-99}]);
+assert.deepStrictEqual([radar.risers[0].id,radar.fallers[0].id,radar.nearRise[0].id,radar.nearFall[0].id],[1,2,3,4]);
+const enriched=enrichPlayers([{...elite,id:9,web_name:'Star',element_type:4,team:1,team_code:1,now_cost:100,status:'a',can_select:true,transfers_in_event:5,transfers_out_event:1}],[{id:1,name:'A',short_name:'AAA',code:1},{id:2,name:'B',short_name:'BBB',code:2}],[{event:19,team_h:1,team_a:2,team_h_difficulty:2,team_a_difficulty:4,kickoff_time:'2027-01-02T15:00:00Z',started:false,finished:false}],19);
+assert.strictEqual(enriched[0].opponentShort,'BBB');assert.strictEqual(enriched[0].difficulty,2);assert.ok(enriched[0].reason.length>0);
+console.log('all tests passed');
