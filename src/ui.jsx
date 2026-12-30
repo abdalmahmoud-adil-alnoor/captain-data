@@ -31,7 +31,7 @@ export function Empty({ text }) { return <p className="empty">{text}</p>; }
 
 export function Fdr({ value }) {
   if (!value) return null;
-  return <span className={`fdr fdr-${value}`} title="صعوبة المباراة">{value}</span>;
+  return <span className={`fdr fdr-${value}`} title="صعوبة المباراة">صعوبة {value}</span>;
 }
 
 export function IdForm({ label, value, onChange, onSubmit, loading, help }) {
