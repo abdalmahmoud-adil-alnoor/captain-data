@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://abdalmahmoud-adil-alnoor.github.io/captain-data/sitemap.xml
